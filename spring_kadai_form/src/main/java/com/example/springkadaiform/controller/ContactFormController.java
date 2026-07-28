@@ -1,12 +1,15 @@
 package com.example.springkadaiform.controller;
 
+
+
+import org.springframework.core.Conventions;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.springkadaiform.form.ContactForm;
 
@@ -23,12 +26,16 @@ public class ContactFormController {
 	}
 	
 	@PostMapping("/confirm")
-    public String confirmForm(@Validated @ModelAttribute ContactForm contactForm, BindingResult result) {
-        // バリデーションNGの場合は元のフォーム画面を返す
-        if (result.hasErrors()) {
-            return "contactFormView";
+    public String confirmForm(RedirectAttributes redirectAttributes, 
+    		@Validated ContactForm form, BindingResult result) {
+		if (result.hasErrors()) {
+			// フォームクラスをビューに受け渡す
+            redirectAttributes.addFlashAttribute("contactForm", form);
+            // バリデーション結果をビューに受け渡す
+            redirectAttributes.addFlashAttribute(BindingResult.MODEL_KEY_PREFIX
+                    + Conventions.getVariableName(form), result);
+            return "redirect:/form";
         }
-        // バリデーションOKの場合は確認画面を表示
         return "confirmView";
     }
 	
